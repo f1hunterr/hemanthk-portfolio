@@ -219,7 +219,7 @@ export function Experience() {
           <p className="mt-3 text-[var(--muted)]">
             Full-stack IT management — infrastructure, automation, security &amp; support
           </p>
-          <p className="mt-1 text-sm text-[var(--muted)]">Via Aapteknous (contract) Oct 2023 – Apr 2026 · permanent since Apr 2026</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Desktop Support via Aapteknous (contract), Oct 2023 – Apr 2026 · Manager since Apr 2026</p>
         </Reveal>
       </div>
 
