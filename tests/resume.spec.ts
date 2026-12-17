@@ -74,11 +74,11 @@ test.describe("resume pdf", () => {
     await page.goto(`${HOME}resume.html`);
     const job = page.locator(".job").first();
     await expect(job.locator(".when")).toHaveText("Oct 2024 – Present");
-    // Two titles at HOBB: desktop support on an Aapteknous contract, then Manager on HOBB's payroll
-    await expect(job).toContainText("Desktop Support via Aapteknous (contract), Oct 2024 – Apr 2026 · Manager since Apr 2026");
+    // Two titles at HOBB: desktop support on an AaptTeknoUS contract, then Manager on HOBB's payroll
+    await expect(job).toContainText("Desktop Support Engineer via AaptTeknoUS, Oct 2024 – Apr 2026 · then Manager");
     await openHome(page, { reduced: true });
     const exp = page.locator("#experience");
     await expect(exp).toContainText("Oct 2024 – Present");
-    await expect(exp).toContainText("Desktop Support via Aapteknous (contract), Oct 2024 – Apr 2026 · Manager since Apr 2026");
+    await expect(exp).toContainText("Desktop Support Engineer via AaptTeknoUS, Oct 2024 – Apr 2026 · then Manager");
   });
 });
