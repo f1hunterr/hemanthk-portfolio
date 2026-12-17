@@ -68,4 +68,15 @@ test.describe("resume pdf", () => {
       await expect(qr.locator("svg path")).toHaveCount(1);
     }
   });
+
+  // Break: the current job shown with no start date (every other job has dates; HR reads it as a gap)
+  test("gives the current HOBB role its start date and contract history, on the resume and the site", async ({ page }) => {
+    await page.goto(`${HOME}resume.html`);
+    const job = page.locator(".job").first();
+    await expect(job.locator(".when")).toHaveText("Oct 2023 – Present");
+    await expect(job).toContainText("Via Aapteknous (contract) Oct 2023 – Apr 2026 · permanent since Apr 2026");
+    await openHome(page, { reduced: true });
+    await expect(page.locator("#experience")).toContainText("Oct 2023 – Present");
+    await expect(page.locator("#experience")).toContainText("Via Aapteknous (contract) Oct 2023 – Apr 2026 · permanent since Apr 2026");
+  });
 });

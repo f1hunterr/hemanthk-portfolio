@@ -211,6 +211,7 @@ export function Experience() {
             </span>
             <span className="text-[var(--faint)]">·</span> House of Blue Beans (HOBB)
             <span className="text-[var(--faint)]">·</span> Bangalore, India
+            <span className="text-[var(--faint)]">·</span> Oct 2023 – Present
           </p>
           <h3 className="mt-5 text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.08] tracking-[-0.03em] max-w-[22ch]">
             Manager - IT, Production Automation &amp; Infrastructure
@@ -218,6 +219,7 @@ export function Experience() {
           <p className="mt-3 text-[var(--muted)]">
             Full-stack IT management — infrastructure, automation, security &amp; support
           </p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Via Aapteknous (contract) Oct 2023 – Apr 2026 · permanent since Apr 2026</p>
         </Reveal>
       </div>
 
