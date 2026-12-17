@@ -73,12 +73,12 @@ test.describe("resume pdf", () => {
   test("gives the HOBB years their start date and both titles, on the resume and the site", async ({ page }) => {
     await page.goto(`${HOME}resume.html`);
     const job = page.locator(".job").first();
-    await expect(job.locator(".when")).toHaveText("Oct 2023 – Present");
+    await expect(job.locator(".when")).toHaveText("Oct 2024 – Present");
     // Two titles at HOBB: desktop support on an Aapteknous contract, then Manager on HOBB's payroll
-    await expect(job).toContainText("Desktop Support via Aapteknous (contract), Oct 2023 – Apr 2026 · Manager since Apr 2026");
+    await expect(job).toContainText("Desktop Support via Aapteknous (contract), Oct 2024 – Apr 2026 · Manager since Apr 2026");
     await openHome(page, { reduced: true });
     const exp = page.locator("#experience");
-    await expect(exp).toContainText("Oct 2023 – Present");
-    await expect(exp).toContainText("Desktop Support via Aapteknous (contract), Oct 2023 – Apr 2026 · Manager since Apr 2026");
+    await expect(exp).toContainText("Oct 2024 – Present");
+    await expect(exp).toContainText("Desktop Support via Aapteknous (contract), Oct 2024 – Apr 2026 · Manager since Apr 2026");
   });
 });
