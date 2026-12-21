@@ -5,7 +5,7 @@ import { ArrowDown, Download } from "lucide-react";
 import { NumberTicker } from "@/components/magic/NumberTicker";
 import { Marquee } from "@/components/magic/Marquee";
 import { ResumeLink } from "@/components/ResumeLink";
-import { scrollToSection } from "@/hooks/use-active-section";
+import { HERO_NAME, scrollToSection } from "@/hooks/use-active-section";
 import { useBootDone } from "@/hooks/use-boot-done";
 import { HeroOrbit } from "./HeroOrbit";
 
@@ -40,7 +40,7 @@ export function Hero() {
   const orbitScale = useTransform(scrollYProgress, [0, 1], [1, 1.13]);
   const orbitOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.2]);
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -52]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.32, 0.76], [1, 1, 0]);
 
   return (
     <section ref={heroRef} id="home" className="hero-vignette relative pt-[49px] min-h-[100svh] flex flex-col overflow-hidden">
@@ -83,7 +83,11 @@ export function Hero() {
             <span className="whitespace-nowrap">IT &amp; Automation Manager · HOBB</span>
           </p>
 
-          <h1 className="hero-wordmark display-wide whitespace-nowrap text-[var(--ink-strong)]">Hemanth K</h1>
+          <h1 className="hero-wordmark display-wide whitespace-nowrap text-[var(--ink-strong)]" aria-label={HERO_NAME} data-ready={bootDone}>
+            {Array.from(HERO_NAME, (letter, i) => (
+              <span aria-hidden="true" key={i}><span style={{ animationDelay: i ? (HERO_NAME.length - i) * 40 + "ms" : "0ms" }}>{letter}</span></span>
+            ))}
+          </h1>
 
           <p className="legible mt-8 font-[family-name:var(--font-display)] font-[620] text-[clamp(1.6rem,3.2vw,2.25rem)] leading-[1.05] tracking-[-0.03em] text-[var(--ink-strong)]">
             IT Infrastructure &amp; <span className="serif-em whitespace-nowrap">Automation Engineer</span>

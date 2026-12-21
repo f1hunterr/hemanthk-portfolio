@@ -71,3 +71,28 @@ test("reduced motion keeps ticks still and text horizontal", async ({ page }) =>
     new DOMMatrix(getComputedStyle(el).transform).b === 0))).toBe(true);
   expect(await page.locator(".scroll-ruler-marker").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
+
+test("the name flies into Home, reverses and restores on smaller screens", async ({ page }) => {
+  await openHome(page);
+  const title = page.locator(".hero-wordmark");
+  const home = page.locator(".section-index-item").first();
+  await expect(home).toHaveAttribute("data-title", "hero");
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => scrollTo(0, 105));
+  await expect(home).toHaveAttribute("data-title", "moving");
+  await expect(title).toHaveCSS("opacity", "0");
+  const scales = () => home.locator("i").evaluateAll(els =>
+    els.map(el => new DOMMatrix(getComputedStyle(el).transform).a));
+  const mid = await scales();
+  expect(mid.at(-1)!).toBeLessThan(mid[0]);
+  await page.evaluate(() => scrollTo(0, 450));
+  await expect(home).toHaveAttribute("data-title", "docked");
+  await expect(home).toHaveText("Hemanth K");
+  expect(new Set(await scales()).size).toBe(1);
+  await page.evaluate(() => scrollTo(0, 105));
+  await expect(home).toHaveAttribute("data-title", "moving");
+  expect(await scales()).toEqual(mid);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(title).toHaveCSS("opacity", "1");
+  await expect(home).toBeHidden();
+});

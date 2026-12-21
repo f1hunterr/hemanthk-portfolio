@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+export const HERO_NAME = "Hemanth K";
+
 export const SECTIONS = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
