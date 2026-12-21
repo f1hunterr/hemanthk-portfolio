@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronLeft, ChevronRight, Download, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { useBootDone } from "@/hooks/use-boot-done";
 import { scrollToPosition } from "@/hooks/use-active-section";
@@ -30,6 +31,12 @@ type Message = { question?: string; answer: Answer; ai?: boolean };
 
 export default function Guide() {
   const ready = useBootDone();
+  const reduced = useReducedMotion();
+  const orb = (
+    <motion.span aria-hidden="true" className="gab-orb"
+      layoutId={reduced ? undefined : "guide-orb"}
+      transition={{ type: "spring", stiffness: 420, damping: 37 }} />
+  );
   const [mode, setMode] = useState<Mode>("closed");
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -172,14 +179,20 @@ export default function Guide() {
   return (
     <aside className="guide" aria-label="Portfolio guide" data-mode={mode}>
       {!open ? (
-        <button ref={launcher} className="guide-launch" aria-label="Open Gab, portfolio guide" onClick={() => {
-          try { localStorage.setItem(key, "1"); } catch { /* The launcher works without storage. */ }
-          setMode("menu");
-        }}><span className="gab-orb" /><span>Ask Gab</span></button>
+        <motion.button
+          whileHover={reduced ? undefined : { y: -2 }}
+          whileTap={reduced ? undefined : { scale: .96, y: 0 }}
+          transition={{ type: "spring", stiffness: 540, damping: 34 }}
+          ref={launcher} className="guide-launch" aria-label="Open Gab, portfolio guide" onClick={() => {
+            try { localStorage.setItem(key, "1"); } catch { /* The launcher works without storage. */ }
+            setMode("menu");
+          }}>
+          {orb}<span>Ask Gab</span>
+        </motion.button>
       ) : (
         <div ref={panel} className="guide-panel" tabIndex={-1} role="region" aria-label="Gab" data-thinking={busy}>
           <header>
-            <span className="gab-orb" />
+            {orb}
             <strong>Gab</strong>
             <span className="mono-label">{mode === "tour" ? `Tour / 0${step + 1} of ${String(tour.length).padStart(2, "0")}` : "Portfolio guide"}</span>
             {mode !== "welcome" && mode !== "menu" && (

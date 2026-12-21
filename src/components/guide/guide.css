@@ -49,10 +49,16 @@ body:has(.guide[data-mode="welcome"]) .section-index { bottom: 224px; }
   height: 28px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px #ffffff55, 0 0 14px #287bff55;
+}
+.gab-orb::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   background: radial-gradient(ellipse at 30% 18%, #fff, transparent 31%),
     radial-gradient(ellipse at 75% 78%, #7bceff, transparent 44%),
     conic-gradient(from 215deg, #9e8aff, #65dfff, #2463ff, #1a147b, #9e8aff);
-  animation: gab-spin 12s linear infinite;
 }
 .guide-panel {
   width: min(370px, calc(100vw - 28px));
@@ -67,7 +73,6 @@ body:has(.guide[data-mode="welcome"]) .section-index { bottom: 224px; }
   border: 1px solid var(--line-strong);
   box-shadow: 0 18px 56px #0002, 0 2px 8px #0001;
   transform-origin: bottom right;
-  animation: gab-in .32s cubic-bezier(.22,1,.36,1);
 }
 .guide-panel:focus { outline: none; }
 .guide[data-mode="welcome"] .guide-panel { width: min(300px, calc(100vw - 28px)); }
@@ -96,7 +101,7 @@ body:has(.guide[data-mode="welcome"]) .section-index { bottom: 224px; }
 .guide-log { overflow-y: auto; max-height: min(42dvh, 360px); padding: 14px 16px; overflow-wrap: anywhere; }
 .guide .guide-suggestion { display: flex; border: 1px solid var(--line-strong); color: var(--accent-ink); margin-top: 9px; text-align: left; }
 .guide-question { width: fit-content; max-width: 90%; margin: 10px 0 14px auto; padding: 9px 12px; border-radius: 12px 12px 2px 12px; background: var(--invert-bg); color: var(--invert-fg); }
-.guide-reply { animation: gab-in .22s ease-out; }
+
 .guide-reply p { margin-top: 4px; }
 .guide .guide-link { color: var(--accent-ink); padding-inline: 4px; margin-right: 8px; }
 .guide form { border: 1px solid var(--line-strong); border-radius: 12px; margin: 0 12px; padding: 5px; }
@@ -115,7 +120,16 @@ body:has(.guide[data-mode="welcome"]) .section-index { bottom: 224px; }
   .guide-log { min-height: 85px; }
 }
 @keyframes gab-spin { to { transform: rotate(360deg); } }
-@keyframes gab-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes gab-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes gab-pulse { 50% { scale: .82; opacity: .72; } }
+@media (prefers-reduced-motion: no-preference) {
+  .gab-orb::before { animation: gab-spin 12s linear infinite; }
+  .guide-panel[data-thinking="true"] .gab-orb::before {
+    animation: gab-spin 12s linear infinite, gab-pulse .85s ease-in-out infinite;
+  }
+  .guide-panel { animation: gab-in .26s cubic-bezier(.22,1,.36,1); }
+  .guide-reply, .guide-body { animation: gab-in .2s cubic-bezier(.22,1,.36,1); }
+}
 
 /* On short displays leave both hero actions accessible below the introduction. */
 @media (max-height: 780px) and (max-width: 980px), (max-width: 374px) {
@@ -136,5 +150,3 @@ body:has(.guide[data-mode="welcome"]) .section-index { bottom: 224px; }
 @media (max-height: 640px) and (max-width: 980px) {
   .guide:is([data-mode="welcome"], [data-mode="closed"]) { top: 58px; bottom: auto; }
 }
-
-.guide-panel[data-thinking="true"] .gab-orb { animation-duration: 1.25s; }

@@ -94,3 +94,23 @@ test("short screens keep hero actions clear and project answers open the right a
   await expect(page.locator("#project-archive article").filter({ hasText: "Studio Copy" })).toBeInViewport();
   await expect(page.locator("body")).not.toHaveAttribute("data-download", "requested");
 });
+
+test("Gab responds to hover and restores launcher focus after Escape", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("hk-guide-seen", "1"));
+  await openHome(page);
+  const g = guide(page);
+  const launch = g.getByRole("button", { name: /Open Gab/ });
+  await launch.hover();
+  await expect.poll(() => launch.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42)).toBeLessThan(-1);
+  await launch.click();
+  await expect(g.getByRole("region", { name: "Gab" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(launch).toBeFocused();
+});
+
+test("Gab keeps the orb and panel still with reduced motion", async ({ page }) => {
+  await openGuide(page);
+  const g = guide(page);
+  await expect(g.locator(".guide-panel")).toHaveCSS("animation-name", "none");
+  expect(await g.locator(".gab-orb").evaluate(el => getComputedStyle(el, "::before").animationName)).toBe("none");
+});
