@@ -45,7 +45,13 @@ export function useActiveSection(): string {
   return active;
 }
 
+// Animate only deliberate in-page jumps. History restoration must be immediate.
+export function scrollToPosition(top: number) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
+}
+
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);
-  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT, behavior: "smooth" });
+  if (el) scrollToPosition(el.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT);
 }

@@ -1,3 +1,6 @@
+import { magnetic } from "@/lib/magnetic";
+import { flushSync } from "react-dom";
+import type { MouseEvent } from "react";
 import { lazy, Suspense, useCallback, useState } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
 import { Section, SectionIntro, Reveal } from "@/components/frame/Section";
@@ -16,6 +19,23 @@ const NetworkDefenseGame = lazy(() =>
   import("@/components/game/NetworkDefenseGame").then((m) => ({ default: m.NetworkDefenseGame }))
 );
 
+// Keep real links for direct loads, modified clicks and browsers without view transitions.
+function openStudy(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const card = event.currentTarget.closest("article");
+  if (!card) return;
+  event.preventDefault();
+  const url = event.currentTarget.href;
+  card.style.viewTransitionName = "study-panel";
+  document.startViewTransition(() => {
+    // Wouter subscribes to history changes. Commit the new layout before the second snapshot.
+    flushSync(() => history.pushState(null, "", url));
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.querySelector<HTMLElement>(".study-intro h1")?.focus({ preventScroll: true });
+  });
+}
+
 export function Projects() {
   const [expanded, setExpanded] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
@@ -32,6 +52,7 @@ export function Projects() {
           <article
             key={p.title}
             className="relative flex flex-col hover:bg-[var(--bg-raised)]"
+            id={p.study?.slug}
             data-testid={`card-project-${idx}`}
             {...spotlightHandlers}
           >
@@ -42,21 +63,23 @@ export function Projects() {
               <span className="text-[var(--faint)]">{String(idx + 1).padStart(2, "0")}</span>
             </div>
             <Reveal
-              delay={(idx % 3) * 0.06}
+              delay={(idx % 2) * 0.075}
               className="flex-1 px-5 md:px-8 py-8 flex flex-col"
             >
               <h3 className="text-2xl leading-[1.15] tracking-[-0.02em]">{p.title}</h3>
               {p.spec && <p className="mt-2 mono-label text-[var(--accent-ink)]">{p.spec}</p>}
               <p className="mt-3 text-[var(--muted)] leading-relaxed">{p.study?.summary}</p>
-              {p.terminal && <div className="mt-6"><Terminal lines={p.terminal} label="Example render farm session" /></div>}
-              {p.feed && <AnimatedList items={p.feed} label={p.feedLabel ?? "Example feed"} />}
-              {p.diagram && (
-                <div className="mt-6">
-                  <BlendFlowDiagram />
-                </div>
-              )}
+              <Reveal className="project-demo" delay={0.08}>
+                {p.terminal && <div className="mt-6"><Terminal lines={p.terminal} label="Example render farm session" /></div>}
+                {p.feed && <AnimatedList items={p.feed} label={p.feedLabel ?? "Example feed"} />}
+                {p.diagram && (
+                  <div className="mt-6">
+                    <BlendFlowDiagram />
+                  </div>
+                )}
+              </Reveal>
               <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-4">
-                <a className="btn btn-outline btn-sm" href={`?project=${p.study?.slug}`} aria-label={`Read case study for ${p.title}`}>
+                <a {...magnetic} onClick={openStudy} className="btn btn-outline btn-sm" href={`?project=${p.study?.slug}`} aria-label={`Read case study for ${p.title}`}>
                   Read case study <ArrowUpRight size={14} />
                 </a>
                 {p.ring && <ProgressRing value={p.ring.value} label={p.ring.label} />}
@@ -67,18 +90,18 @@ export function Projects() {
       </div>
 
       <div className="flex flex-wrap justify-center gap-3 py-8 border-t border-[var(--line)]">
-        <button className="btn btn-solid" aria-expanded={expanded} aria-controls="project-archive" onClick={() => setExpanded(!expanded)}>
+        <button {...magnetic} className="btn btn-solid" aria-expanded={expanded} aria-controls="project-archive" onClick={() => setExpanded(!expanded)}>
           {expanded ? "Show selected projects" : `View all ${projects.length} projects`}
         </button>
-        <button className="btn btn-outline" onClick={() => scrollToSection("contact")}>
+        <button {...magnetic} className="btn btn-outline" onClick={() => scrollToSection("contact")}>
           Get in touch <ArrowUpRight size={14} />
         </button>
       </div>
       <div id="project-archive" hidden={!expanded}>
         {expanded && (
           <div className="hairgrid md:grid-cols-2">
-            {projects.filter(p => !p.study).map(p => (
-              <article key={p.title} className="relative px-5 md:px-8 py-7" {...spotlightHandlers}>
+            {projects.filter(p => !p.study).map((p, index) => (
+              <article key={p.title} id={`archive-${index}`} className="relative px-5 md:px-8 py-7" {...spotlightHandlers}>
                 <SpotlightGlow />
                 <p className="mono-label text-[var(--muted)]">{p.category}</p>
                 <h3 className="mt-3 text-xl">{p.title}</h3>

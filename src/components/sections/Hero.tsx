@@ -1,5 +1,6 @@
+import { magnetic } from "@/lib/magnetic";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, useInView } from "framer-motion";
 import { ArrowDown, Download } from "lucide-react";
 import { NumberTicker } from "@/components/magic/NumberTicker";
 import { Marquee } from "@/components/magic/Marquee";
@@ -28,21 +29,37 @@ export function Hero() {
 
   // Scroll-linked (and reversible) exit: the rings zoom towards the viewer while the text lifts away
   const heroRef = useRef<HTMLElement>(null);
+  const visible = useInView(heroRef);
+  const orbitX = useSpring(0, { stiffness: 82, damping: 19 });
+  const orbitY = useSpring(0, { stiffness: 82, damping: 19 });
+  const centerOrbit = () => {
+    orbitX.set(0);
+    orbitY.set(0);
+  };
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const orbitScale = useTransform(scrollYProgress, [0, 1], [1, 1.3]);
+  const orbitScale = useTransform(scrollYProgress, [0, 1], [1, 1.13]);
   const orbitOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.2]);
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -52]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   return (
     <section ref={heroRef} id="home" className="hero-vignette relative pt-[49px] min-h-[100svh] flex flex-col overflow-hidden">
       {/* Rings, colour arcs and orbiting photo cards, centred on the content block */}
-      <div className="relative flex-1 flex items-center justify-center">
+      <div
+        className="relative flex-1 flex items-center justify-center"
+        onPointerMove={event => {
+          if (reduceMotion || event.pointerType !== "mouse") return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          orbitX.set((event.clientX - rect.left) / rect.width - 0.5);
+          orbitY.set((event.clientY - rect.top) / rect.height - 0.5);
+        }}
+        onPointerLeave={centerOrbit}
+      >
         <motion.div
           className="absolute inset-0"
           style={reduceMotion ? undefined : { scale: orbitScale, opacity: orbitOpacity }}
         >
-        <HeroOrbit />
+          <HeroOrbit x={orbitX} y={orbitY} paused={!visible} ready={bootDone} />
         </motion.div>
 
         {/* Soft fade behind the text so it stays readable over the photos */}
@@ -50,9 +67,9 @@ export function Hero() {
 
         <motion.div className="relative z-10" style={reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }}>
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={bootDone ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
+          transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 text-center px-5 py-20 md:py-28 [@media(max-height:560px)]:py-10 max-w-5xl min-[1800px]:max-w-7xl"
         >
           <p className="legible mono-label text-[var(--muted)] mb-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
@@ -77,10 +94,10 @@ export function Hero() {
           </p>
 
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button className="btn btn-solid w-full sm:w-auto" onClick={() => scrollToSection("projects")} data-testid="button-view-projects">
+            <button {...magnetic} className="btn btn-solid w-full sm:w-auto" onClick={() => scrollToSection("projects")} data-testid="button-view-projects">
               View projects <ArrowDown size={14} />
             </button>
-            <ResumeLink className="btn btn-outline w-full sm:w-auto" data-testid="button-download-resume">
+            <ResumeLink {...magnetic} className="btn btn-outline w-full sm:w-auto" data-testid="button-download-resume">
               <Download size={14} /> Download resume
             </ResumeLink>
           </div>

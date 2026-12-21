@@ -55,12 +55,13 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
+  const reduced = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={reduced ? false : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] }}
+      transition={{ duration: reduced ? 0 : 0.62, delay: reduced ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -78,7 +79,7 @@ export function ScrubIn({ children, className }: { children: ReactNode; classNam
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 55%"] });
   // Smaller travel on phones so the headline never starts past the screen edge
   const travel = typeof window !== "undefined" && window.innerWidth < 640 ? -12 : -32;
-  const x = useTransform(scrollYProgress, [0, 1], [travel, 0]);
+  const x = useTransform(scrollYProgress, v => travel * (1 - v) ** 3);
   // Starts at 0.5, not lower: even mid-slide the headline keeps 3.9:1 contrast (large text needs 3)
   const opacity = useTransform(scrollYProgress, [0, 1], [0.5, 1]);
 

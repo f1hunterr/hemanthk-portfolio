@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+import { useSearch } from "wouter";
 import { useLayoutEffect } from "react";
 import { CaseStudy } from "./CaseStudy";
 import { projects } from "@/data/projects";
@@ -12,8 +14,10 @@ import { Footer } from "@/components/layout/Footer";
 import { ScrollRuler } from "@/components/frame/ScrollRuler";
 import { SectionIndex } from "@/components/frame/SectionIndex";
 
+const Guide = lazy(() => import("@/components/guide/Guide"));
+
 export default function Home() {
-  const slug = new URLSearchParams(window.location.search).get("project");
+  const slug = new URLSearchParams(useSearch()).get("project");
   const project = projects.find(p => p.study?.slug === slug);
   useLayoutEffect(() => {
     if (!project && location.hash) {
@@ -27,6 +31,7 @@ export default function Home() {
       <Navbar />
       <ScrollRuler />
       <SectionIndex />
+      <Suspense fallback={null}><Guide /></Suspense>
       <main>
         {/* The hero runs edge to edge; everything after sits inside the hairline frame */}
         <Hero />

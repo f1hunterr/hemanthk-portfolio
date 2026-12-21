@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { Menu, X, Sun, Moon, Github } from "lucide-react";
 import { useTheme } from "@/hooks/use-theme";
@@ -8,6 +9,7 @@ const NAV_LINKS = SECTIONS.map((s) => ({ name: s.label, href: `#${s.id}` }));
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const reduced = useReducedMotion();
   const activeSection = useActiveSection();
   const { theme, setTheme } = useTheme();
 
@@ -37,7 +39,7 @@ export function Navbar() {
         </a>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-stretch px-2" aria-label="Sections">
+        <nav className="hidden lg:flex items-stretch px-2 isolate bg-[var(--bg)]" aria-label="Sections">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.href.replace("#", "");
             return (
@@ -46,15 +48,19 @@ export function Navbar() {
                 href={link.href}
                 onClick={(e) => handleScrollTo(e, link.href)}
                 aria-current={isActive ? "true" : undefined}
-                className={`flex items-center px-[10px] mono-label transition-colors ${
-                  isActive ? "text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink)]"
-                }`}
+                className="flex items-center px-[10px] mono-label"
                 data-testid={`link-nav-${link.name.toLowerCase()}`}
               >
-                <span
-                  className={`px-[6px] py-[2px] ${isActive ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]" : ""}`}
-                >
-                  {link.name}
+                <span className="relative px-[6px] py-[2px]">
+                  {isActive && (
+                    <motion.span
+                      aria-hidden
+                      layoutId={reduced ? undefined : "section-marker"}
+                      transition={{ type: "spring", stiffness: 460, damping: 40 }}
+                      className="absolute inset-0 bg-[var(--invert-bg)] pointer-events-none"
+                    />
+                  )}
+                  <span className={`relative z-10 text-white mix-blend-difference transition-opacity ${isActive ? "opacity-100" : "opacity-70 hover:opacity-100"}`}>{link.name}</span>
                 </span>
               </a>
             );

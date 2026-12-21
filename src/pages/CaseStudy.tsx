@@ -5,7 +5,9 @@ import type { Project } from "@/data/projects";
 export function CaseStudy({ project }: { project: Project }) {
   const { study } = project;
   useEffect(() => {
+    const previous = document.title;
     document.title = `${project.title} | Hemanth K`;
+    return () => { document.title = previous; };
   }, [project.title]);
   if (!study) return null;
 
@@ -16,9 +18,11 @@ export function CaseStudy({ project }: { project: Project }) {
         <span>Hemanth K</span>
       </nav>
       <article className="mx-auto max-w-5xl px-5 md:px-10 py-14 md:py-20">
-        <p className="mono-label text-[var(--accent-ink)]">Case study / {project.category}</p>
-        <h1 className="headline mt-5 text-[clamp(2.2rem,5vw,4.5rem)]">{project.title}</h1>
-        <p className="lede mt-6 max-w-3xl">{study.summary}</p>
+        <header className="study-intro">
+          <p className="mono-label text-[var(--accent-ink)]">Case study / {project.category}</p>
+          <h1 tabIndex={-1} className="headline mt-5 text-[clamp(2.2rem,5vw,4.5rem)]">{project.title}</h1>
+          <p className="lede mt-6 max-w-3xl">{study.summary}</p>
+        </header>
         <div className="mt-10 hairgrid md:grid-cols-2">
           <section className="p-6">
             <h2 className="mono-label mb-3">The problem</h2>

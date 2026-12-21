@@ -125,7 +125,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     background: var(--bg);
   }
 
@@ -233,7 +232,8 @@
     text-transform: uppercase;
     white-space: nowrap;
     border: 1px solid transparent;
-    transition: background-color .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease,
+                opacity .18s ease, translate .46s cubic-bezier(.18, .85, .3, 1.18), scale .24s ease-out;
   }
   .btn-solid {
     background: var(--invert-bg);
@@ -748,3 +748,52 @@
     .hero-veil { background: radial-gradient(ellipse 70% 42% at 50% 50%, var(--bg) 40%, color-mix(in oklab, var(--bg) 80%, transparent) 65%, transparent 100%); }
   }
 }
+
+/* Short input feedback, longer settling motion. Keep the touch targets stationary. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active { scale: .97; transition-duration: 80ms; }
+  #mobile-menu { transform-origin: top; animation: ease-in-menu .26s cubic-bezier(.22, 1, .36, 1); }
+  .hero-orbit[data-paused="true"] :is(.orbit-spin, .orbit-card, .hero-arc) {
+    animation-play-state: paused;
+  }
+  .hero-orbit[data-ready="true"] { animation: orbit-arrival 1.1s cubic-bezier(.22, 1, .36, 1) both; }
+  .hero-orbit[data-ready="false"] { opacity: 0; }
+  .study-intro { view-transition-name: study-panel; }
+  ::view-transition-group(study-panel) {
+    animation-duration: .48s;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+  ::view-transition-image-pair(study-panel) { overflow: clip; background: var(--bg); }
+  ::view-transition-old(study-panel), ::view-transition-new(study-panel) {
+    height: 100%;
+    object-fit: contain;
+    object-position: left top;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(study-panel) { animation: dissolve .14s ease-out both; }
+  ::view-transition-new(study-panel) { animation: dissolve .25s .035s cubic-bezier(.5, 0, .8, .45) reverse both; }
+  ::view-transition-old(root) { animation: dissolve .19s ease-out both; }
+  ::view-transition-new(root) { animation: enter-study .42s .125s cubic-bezier(.22, 1, .36, 1) both; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:focus-visible) {
+      translate: var(--pull-x, 0px) var(--pull-y, 0px);
+      transition-duration: .2s;
+    }
+    .btn svg {
+      transition: translate .32s cubic-bezier(.22, 1, .36, 1);
+    }
+    .btn:hover .lucide-arrow-up-right { translate: 2px -2px; }
+    .btn:hover .lucide-arrow-down, .btn:hover .lucide-download { translate: 0 2px; }
+    .btn:hover .lucide-arrow-right { translate: 3px 0; }
+  }
+}
+
+@keyframes orbit-arrival {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ease-in-menu {
+  from { opacity: 0; transform: translateY(-8px) scaleY(.98); }
+}
+@keyframes dissolve { from { opacity: 1; } to { opacity: 0; } }
+@keyframes enter-study { from { opacity: 0; transform: translateY(12px); } }

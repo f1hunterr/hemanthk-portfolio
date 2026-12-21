@@ -1,3 +1,4 @@
+import { scrollToPosition } from "@/hooks/use-active-section";
 import { useEffect, useRef } from "react";
 
 const MAJOR = Array.from({ length: 21 }, (_, i) => i * 5); // 0, 5, ... 100
@@ -37,7 +38,7 @@ export function ScrollRuler() {
     const rect = e.currentTarget.getBoundingClientRect();
     const p = (e.clientY - rect.top) / rect.height;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    window.scrollTo({ top: p * max, behavior: "smooth" });
+    scrollToPosition(p * max);
   };
 
   return (

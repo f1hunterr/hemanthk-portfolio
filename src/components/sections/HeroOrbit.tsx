@@ -1,3 +1,7 @@
+import { motion, useTransform, type MotionValue } from "framer-motion";
+
+type OrbitProps = { x: MotionValue<number>; y: MotionValue<number>; paused: boolean; ready: boolean };
+
 type RingId = 1 | 2 | 3;
 
 // Photo cards on the rotating rings (public/hero, see CREDITS.txt there).
@@ -38,9 +42,14 @@ function slotTransform(ring: RingId, offset: number, index: number, count: numbe
 }
 
 /** Decorative rings, colour arcs and spinning photo cards behind the hero copy. */
-export function HeroOrbit() {
+export function HeroOrbit({ x, y, paused, ready }: OrbitProps) {
+  // The outer photographs move farther than the inner ones. CSS owns the spin.
+  const near = { x: useTransform(x, v => v * 36), y: useTransform(y, v => v * 28) };
+  const middle = { x: useTransform(x, v => v * 22), y: useTransform(y, v => v * 16) };
+  const far = { x: useTransform(x, v => v * 10), y: useTransform(y, v => v * 8) };
+  const layers = { 1: far, 2: middle, 3: near };
   return (
-    <div className="hero-orbit" aria-hidden="true">
+    <div className="hero-orbit" data-ready={ready} data-paused={paused} aria-hidden="true">
       <span className="hero-ring hero-ring-0" />
       {[1, 2, 3].map((r) => (
         <span key={r} className={`hero-ring hero-ring-${r}`} />
@@ -49,18 +58,20 @@ export function HeroOrbit() {
       <span className="hero-arc hero-arc-2" />
 
       {RINGS.map(({ ring, reverse, offset, photos }) => (
-        <div key={ring} className={`orbit-spin orbit-spin-${ring}${reverse ? " orbit-rev" : ""}`}>
-          {photos.map((n, i) => (
-            <div key={n} className="orbit-slot" style={{ transform: slotTransform(ring, offset, i, photos.length) }}>
-              <div className={`orbit-card orbit-card-${ring}`}>
-                {/* Backlight (after Magic UI): a blurred, saturated copy of the photo glowing behind it.
-                    Same file as the photo, so no extra download; CSS shows it on desktop only. */}
-                <img className="orbit-glow" aria-hidden="true" {...photoImgProps(n, ring)} />
-                <img {...photoImgProps(n, ring)} />
+        <motion.div key={ring} className="orbit-depth" style={layers[ring]}>
+          <div className={`orbit-spin orbit-spin-${ring}${reverse ? " orbit-rev" : ""}`}>
+            {photos.map((n, i) => (
+              <div key={n} className="orbit-slot" style={{ transform: slotTransform(ring, offset, i, photos.length) }}>
+                <div className={`orbit-card orbit-card-${ring}`}>
+                  {/* Backlight (after Magic UI): a blurred, saturated copy of the photo glowing behind it.
+                      Same file as the photo, so no extra download; CSS shows it on desktop only. */}
+                  <img className="orbit-glow" aria-hidden="true" {...photoImgProps(n, ring)} />
+                  <img {...photoImgProps(n, ring)} />
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </motion.div>
       ))}
     </div>
   );
