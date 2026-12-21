@@ -19,10 +19,13 @@ export type Project = {
   feed?: FeedItem[];
   /** Heading over the feed; defaults to "Example feed" */
   feedLabel?: string;
-  /** Wide featured card: spans two columns and shows its extras beside the story */
-  wide?: boolean;
-  /** Full-row card: spans every column and shows its feed beside the story */
-  full?: boolean;
+  study?: {
+    slug: string;
+    summary: string;
+    steps: [string, string][];
+    decision: string;
+    screenshot?: { src: string; caption: string };
+  };
   /** Illustrative terminal session (no real machine names) */
   terminal?: TerminalLine[];
   /** A real, verifiable figure shown as a filling ring */
@@ -38,7 +41,18 @@ export const projects: Project[] = [
     category: "Rendering",
     title: "Unreal Engine Distributed Render Farm",
     featured: true,
-    wide: true,
+    study: {
+      slug: "render-farm",
+      summary: "Artists submit a shot once. Free PCs share the work, and if a machine fails, another picks up its part.",
+      steps: [
+        ["Job queue", "Prioritize shots"],
+        ["Scheduler", "Split at camera cuts"],
+        ["Render PCs", "Run Unreal Engine 5"],
+        ["Verification", "Check every frame"],
+      ],
+      decision: "A shot can be partly finished when a PC drops out. Tracking each piece separately lets the scheduler retry the failed work on another PC. I check the frames on disk before treating the shot as complete.",
+      screenshot: { src: "render-queue.png", caption: "The queue groups pieces under each shot. Here, each shot has one piece rendering and one waiting." },
+    },
     ring: { value: "230+", label: "Automated tests passing" },
     terminal: [
       { kind: "cmd", text: "SETUP.bat" },
@@ -59,12 +73,23 @@ export const projects: Project[] = [
     ],
     problem: "Manual rendering was slow and could not utilize multiple machines.",
     result: "Automated multi-node rendering with centralized job management — new render PCs join with a one-click setup.",
-    spec: "v1.0 · 230+ automated tests · UE 5.6 · Docker"
+    spec: "UE 5.6 · Docker"
   },
   {
     category: "Platform",
     title: "Suol — Unified IT Operations Dashboard",
     featured: true,
+    study: {
+      slug: "suol",
+      summary: "One dashboard brings together virtual machines, storage and alerts from Proxmox, TrueNAS and Zabbix.",
+      steps: [
+        ["Sources", "Proxmox, TrueNAS, Zabbix"],
+        ["Integrations", "FastAPI connectors"],
+        ["Access", "Four roles and an audit log"],
+        ["Dashboard", "React views and alerts"],
+      ],
+      decision: "Each platform already has a console that works well for specialist tasks. I kept those consoles in place and built a shared view for routine checks, with a single set of permissions and a record of actions.",
+    },
     feed: [
       { level: "ok", text: "backup · nightly snapshot verified" },
       { level: "warn", text: "monitoring · disk at 82% on a storage node" },
@@ -82,12 +107,23 @@ export const projects: Project[] = [
       "Proxmox",
       "Zabbix"
     ],
-    spec: "In development · ~13,000 lines · self-hosted"
+    spec: "In development · 3 working integrations"
   },
   {
     category: "Render automation",
     title: "BlendFlow — Blender Batch Rendering",
     diagram: true,
+    study: {
+      slug: "blendflow",
+      summary: "Artists list product variations in Google Sheets. Render PCs swap models and materials in Blender and save images to shared storage.",
+      steps: [
+        ["Google Sheets", "Models, materials, frames"],
+        ["Master", "Import and assign jobs"],
+        ["Render PCs", "Run Blender in the background"],
+        ["NAS", "Store finished images"],
+      ],
+      decision: "A material change should not require an artist to prepare the whole batch again. Each variation has its own job settings, so the team can edit and rerun a job from the web app.",
+    },
     description: "Automates batch-rendering 3D product images in Blender: a job list says which model, materials and frames, and render PCs open Blender in the background, swap models and materials, render, and save the images to the NAS.",
     problem: "Rendering product image variations meant setting up each model and material by hand in Blender.",
     result: "Batches imported from Google Sheets run unattended across render PCs, with a web app to track, edit and re-trigger them.",
@@ -131,7 +167,17 @@ export const projects: Project[] = [
   {
     category: "AI operations",
     title: "Gab — Self-Hosted AI Operations Agent",
-    full: true,
+    study: {
+      slug: "gab",
+      summary: "Across 10,000+ unattended runs, Gab has flagged inventory mismatches and caught failures that job status alone missed.",
+      steps: [
+        ["Scheduler", "11 recurring jobs"],
+        ["Checks", "Fleet, backups and inboxes"],
+        ["Validation", "Compare actual output"],
+        ["Alerts", "Report changes"],
+      ],
+      decision: "A job could report success even when its service never started. Checking the output exposed that failure and a retired AI model. For inventory, I compare Active Directory with the asset sheet to find stale entries.",
+    },
     // Real results from the agent's runs on 23 Nov 2026, with hostnames and addresses left out
     feedLabel: "From real runs",
     feed: [

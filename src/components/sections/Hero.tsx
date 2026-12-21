@@ -6,11 +6,7 @@ import { Marquee } from "@/components/magic/Marquee";
 import { ResumeLink } from "@/components/ResumeLink";
 import { scrollToSection } from "@/hooks/use-active-section";
 import { useBootDone } from "@/hooks/use-boot-done";
-import { useTypewriter } from "@/hooks/use-typewriter";
 import { HeroOrbit } from "./HeroOrbit";
-
-// The italic word in the tagline cycles through these
-const WORDS = ["reliable.", "automated.", "secure.", "monitored."];
 
 const TOOLS = [
   "Proxmox", "TrueNAS", "Zabbix", "n8n", "GLPI", "Tailscale",
@@ -29,7 +25,6 @@ export function Hero() {
   const reduceMotion = useReducedMotion();
   // Hold the entrance until the boot screen starts fading, otherwise it plays unseen behind it
   const bootDone = useBootDone();
-  const displayed = useTypewriter(WORDS, Boolean(reduceMotion));
 
   // Scroll-linked (and reversible) exit: the rings zoom towards the viewer while the text lifts away
   const heroRef = useRef<HTMLElement>(null);
@@ -63,7 +58,6 @@ export function Hero() {
           <p className="legible mono-label text-[var(--muted)] mb-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--ok)] opacity-60" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--ok)]" />
               </span>
               Open to work
@@ -75,18 +69,11 @@ export function Hero() {
           <h1 className="hero-wordmark display-wide whitespace-nowrap text-[var(--ink-strong)]">Hemanth K</h1>
 
           <p className="legible mt-8 font-[family-name:var(--font-display)] font-[620] text-[clamp(1.6rem,3.2vw,2.25rem)] leading-[1.05] tracking-[-0.03em] text-[var(--ink-strong)]">
-            Infrastructure that stays{" "}
-            <span className="serif-em inline-block min-w-[6.5ch] text-left">
-              {reduceMotion ? WORDS[0] : displayed}
-              {!reduceMotion && (
-                <span className="inline-block w-[2px] h-[0.85em] ml-[2px] align-[-0.08em] bg-[var(--ink)] animate-pulse" aria-hidden="true" />
-              )}
-            </span>
+            IT Infrastructure &amp; <span className="serif-em whitespace-nowrap">Automation Engineer</span>
           </p>
 
           <p className="legible lede hero-lede mt-6 max-w-[34rem] mx-auto">
-            Building reliable IT systems, automating day-to-day operations, and managing infrastructure at scale — with
-            hands-on experience across servers, networks, and enterprise IT environments.
+            I manage 200+ systems, build distributed render farms, and automate daily operations for 3D production teams.
           </p>
 
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">

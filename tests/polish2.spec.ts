@@ -132,6 +132,7 @@ test.describe("spotlight cards", () => {
   // Break: the glow not following the pointer
   test("glow follows the mouse across a project card", async ({ page }) => {
     await openHome(page);
+    await page.getByRole("button", { name: "View all 18 projects" }).click();
     const c = card(page, /^Studio Copy/);
     // Put the card's top well below the fixed 49px nav bar, so the pointer lands on the card itself
     await c.evaluate((el) => {
@@ -149,6 +150,7 @@ test.describe("spotlight cards", () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await openHome(page);
+    await page.getByRole("button", { name: "View all 18 projects" }).click();
     const glow = card(page, /^Studio Copy/).locator("[data-spotlight-glow]");
     await expect(glow).toHaveCSS("display", "none");
     await ctx.close();
@@ -160,6 +162,7 @@ test.describe("file tree", () => {
   // Break: the tree missing, or folders not opening
   test("Studio Copy card shows its files and opens folders on click", async ({ page }) => {
     await openHome(page);
+    await page.getByRole("button", { name: "View all 18 projects" }).click();
     const tree = card(page, /^Studio Copy/).locator("[data-file-tree]");
     await expect(tree.getByText("StudioCopy.ps1", { exact: true })).toBeVisible();
     await expect(tree.getByText("Run-Tests.ps1", { exact: true })).toBeHidden();

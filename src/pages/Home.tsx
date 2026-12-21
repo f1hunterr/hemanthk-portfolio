@@ -1,3 +1,6 @@
+import { useLayoutEffect } from "react";
+import { CaseStudy } from "./CaseStudy";
+import { projects } from "@/data/projects";
 import { Navbar } from "@/components/layout/Navbar";
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";
@@ -10,6 +13,15 @@ import { ScrollRuler } from "@/components/frame/ScrollRuler";
 import { SectionIndex } from "@/components/frame/SectionIndex";
 
 export default function Home() {
+  const slug = new URLSearchParams(window.location.search).get("project");
+  const project = projects.find(p => p.study?.slug === slug);
+  useLayoutEffect(() => {
+    if (!project && location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    }
+  }, [project]);
+  if (project) return <CaseStudy project={project} />;
+
   return (
     <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
       <Navbar />

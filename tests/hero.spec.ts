@@ -1,24 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { HOME, openHome } from "./helpers";
 
-// Hero behaviour that static page snapshots cannot see. Each test names the break it catches.
-const TAGLINE = "#home .serif-em";
-
-test.describe("hero typewriter", () => {
-  // Break: the word never finishing, or the cycle stopping after the first word
-  test("types a word, deletes it and moves to the next", async ({ page }) => {
-    await openHome(page);
-    await expect(page.locator(TAGLINE)).toHaveText("reliable.", { timeout: 4000 });
-    await expect(page.locator(TAGLINE)).toHaveText("automated.", { timeout: 6000 });
-  });
-
-  // Break: text moving for people who asked for less motion
-  test("holds the first word under reduced motion", async ({ page }) => {
-    await openHome(page, { reduced: true });
-    await expect(page.locator(TAGLINE)).toHaveText("reliable.");
-    await page.waitForTimeout(3200);
-    await expect(page.locator(TAGLINE)).toHaveText("reliable.");
-  });
+test("introduces the engineering role and operating scale", async ({ page }) => {
+  await openHome(page);
+  await expect(page.locator("#home")).toContainText("IT Infrastructure & Automation Engineer");
+  await expect(page.locator("#home .hero-lede")).toContainText("200+ systems");
 });
 
 test.describe("hero entrance", () => {

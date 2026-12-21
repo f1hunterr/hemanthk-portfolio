@@ -356,9 +356,9 @@
     animation: orbit-spin var(--spin) linear infinite;
     will-change: transform;
   }
-  .orbit-spin-1 { --spin: 150s; }
-  .orbit-spin-2 { --spin: 210s; }
-  .orbit-spin-3 { --spin: 280s; }
+  .orbit-spin-1 { --spin: 240s; }
+  .orbit-spin-2 { --spin: 330s; }
+  .orbit-spin-3 { --spin: 420s; }
   .orbit-rev,
   .orbit-rev .orbit-card { animation-direction: reverse; }
   .orbit-slot { position: absolute; left: 0; top: 0; }
