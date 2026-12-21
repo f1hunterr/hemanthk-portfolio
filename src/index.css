@@ -445,6 +445,14 @@
       margin-left: max(54px, (100% - 1280px) / 2 - 92px);
       margin-right: auto;
     }
+    .hero-veil::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 280px;
+      background: linear-gradient(to left, var(--bg) 5%, color-mix(in srgb, var(--bg) 86%, transparent) 53%, transparent);
+    }
+    body:has(.scroll-ruler-rail:hover) .cursor-halo { visibility: hidden; }
     .scroll-ruler {
       display: block;
       position: fixed;
@@ -453,78 +461,112 @@
       bottom: 0;
       width: 60px;
       z-index: 40;
+      overflow: hidden;
       pointer-events: none;
+      font: 11px/14px var(--font-mono);
+      background: linear-gradient(90deg, transparent, var(--bg) 84%);
     }
     .scroll-ruler-rail {
       position: absolute;
-      inset: 12px 0 12px 0;
+      inset: 20px 0;
       pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+    }
+    .scroll-ruler-rail:focus-visible { outline-offset: -2px; }
+    .scroll-ruler-rail * { pointer-events: none; }
+    .ruler-track {
+      position: absolute;
+      inset: 0 0 auto;
+      will-change: transform;
+    }
+    .ruler-track::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 5px;
+      background: linear-gradient(var(--line-strong) 1px, transparent 1px) 0 0 / 100% .2%;
+      opacity: var(--fine-opacity);
     }
     .scroll-ruler-tick {
       position: absolute;
       right: 0;
-      width: 8px;
+      width: 11px;
       height: 1px;
       background: var(--line-strong);
     }
-    .scroll-ruler-tick.major { width: 18px; background: var(--ink); opacity: 0.55; }
+    .scroll-ruler-tick.major { width: 20px; background: var(--muted); }
     .scroll-ruler-tick span {
       position: absolute;
-      right: 24px;
-      top: -6px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.05em;
+      right: 26px;
+      top: -7px;
       color: var(--muted);
+      background: var(--bg);
+      padding: 0 2px;
     }
-    .scroll-ruler-marker {
+    .ruler-track[data-overview="true"] .major:nth-child(even) span { visibility: hidden; }
+    .scroll-ruler-marker, .ruler-preview {
       position: absolute;
+      top: 0;
       right: 0;
       width: 60px;
       height: 1px;
       background: var(--accent);
-
     }
-    .scroll-ruler-marker span {
+    .scroll-ruler-marker { box-shadow: 0 0 7px var(--accent); }
+    .scroll-ruler-marker span, .ruler-preview span {
       position: absolute;
-      right: 2px;
+      right: 16px;
       top: 2px;
-      font-family: var(--font-mono);
-      font-size: 10px;
+      display: flex;
+      letter-spacing: .04em;
+      font-variant-numeric: tabular-nums;
+      padding: 0 3px;
       color: var(--accent-ink);
       background: var(--bg);
-      padding: 0 2px;
     }
+    .scroll-ruler-marker b { display: grid; overflow: hidden; font-weight: 600; }
+    .scroll-ruler-marker i { grid-area: 1 / 1; font-style: normal; }
+    .scroll-ruler-marker i:first-child { transform: translateY(-100%); }
+    .ruler-preview { background: var(--ink-strong); }
+    .ruler-track .major:first-child span, .ruler-track .major:last-child span { visibility: hidden; }
+    .ruler-preview span { color: var(--invert-fg); background: var(--invert-bg); }
+    .ruler-preview[data-above="true"] span { top: -16px; }
 
     .section-index {
       display: block;
       position: fixed;
       top: 62px;
-      right: 69px;
+      right: 66px;
       bottom: 92px;
-      width: 162px;
+      width: 168px;
       z-index: 40;
       pointer-events: none;
     }
     .section-index-item {
       position: absolute;
-      inset: 0 0 auto auto;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      min-width: 80px;
+      top: 0;
+      right: 0;
       pointer-events: auto;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted);
+      transition: color .2s;
+      background: transparent;
+      border: 0;
+      padding: 0;
     }
-    .section-index-item span {
-      transform-origin: right center;
-      padding: 3px 5px;
-      background: color-mix(in srgb, var(--bg) 92%, transparent);
-      transition: transform .38s cubic-bezier(.2,.8,.2,1), color .22s;
+    .section-index-item i {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: max-content;
+      font-style: normal;
+      line-height: 1;
+      text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg);
     }
-    .section-index-item:hover span, .section-index-item:focus-visible span { color: var(--accent-ink); }
-    .section-index-item[aria-current] span { transform: scale(1.54); color: var(--ink-strong); }
+    .section-index-item[aria-current] { color: var(--ink-strong); }
+    .section-index-item:hover, .section-index-item:focus-visible { color: var(--accent-ink); }
+    .section-index-item:focus-visible { outline-offset: -1px; }
   }
 
   /* Soft darkening at the hero's edges; sits over the photos but under the text (z-10) */

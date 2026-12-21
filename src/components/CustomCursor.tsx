@@ -143,6 +143,7 @@ export function CustomCursor() {
       {/* Outer ring — lerp trails the dot */}
       <div
         ref={ringRef}
+        className="cursor-halo"
         style={{
           position: "fixed",
           top: 0,

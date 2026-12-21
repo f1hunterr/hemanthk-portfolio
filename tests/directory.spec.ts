@@ -6,7 +6,7 @@ test("index follows scroll in both directions without overlaps", async ({ page }
   await page.addInitScript(() => localStorage.setItem("hk-guide-seen", "1"));
   await openHome(page);
   const rail = page.getByRole("navigation", { name: "Section index" });
-  const about = rail.getByText("About");
+  const about = rail.getByRole("button", { name: "About" });
   const sample = async (y: number) => {
     await page.evaluate(top => window.scrollTo(0, top), y);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
