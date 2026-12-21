@@ -93,9 +93,13 @@ export function SectionIndex() {
           item.last = "";
         }
         if (title) {
-          centers = Array.from(title.children, letter => {
-            const box = letter.getBoundingClientRect();
-            return box.left + box.width / 2;
+          // Use final layout positions even while the opening mask is sliding.
+          const parent = title.parentElement!.getBoundingClientRect();
+          const widths = Array.from(title.querySelectorAll("[data-glyph]"), el => el.getBoundingClientRect().width);
+          let x = parent.left + (parent.width - widths.reduce((a, b) => a + b, 0)) / 2;
+          centers = widths.map(width => {
+            x += width;
+            return x - width / 2;
           });
           ratio = parseFloat(getComputedStyle(title).fontSize) / parseFloat(getComputedStyle(home).fontSize);
           // Layout coordinates exclude the entrance and scroll transforms.

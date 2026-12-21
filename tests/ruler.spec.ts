@@ -84,6 +84,12 @@ test("the name flies into Home, reverses and restores on smaller screens", async
   const scales = () => home.locator("i").evaluateAll(els =>
     els.map(el => new DOMMatrix(getComputedStyle(el).transform).a));
   const mid = await scales();
+  const centers = await home.locator("i").evaluateAll(letters => letters.map(el => {
+    const box = el.getBoundingClientRect();
+    return box.x + box.width / 2;
+  }));
+  expect(centers).toHaveLength(9);
+  expect(centers.every((x, i) => x > 0 && (!i || x > centers[i - 1]))).toBe(true);
   expect(mid.at(-1)!).toBeLessThan(mid[0]);
   await page.evaluate(() => scrollTo(0, 450));
   await expect(home).toHaveAttribute("data-title", "docked");

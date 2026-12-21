@@ -1,5 +1,5 @@
 import { magnetic } from "@/lib/magnetic";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, useInView } from "framer-motion";
 import { ArrowDown, Download } from "lucide-react";
 import { NumberTicker } from "@/components/magic/NumberTicker";
@@ -27,9 +27,26 @@ export function Hero() {
   // Hold the entrance until the boot screen starts fading, otherwise it plays unseen behind it
   const bootDone = useBootDone();
 
-  // Scroll-linked (and reversible) exit: the rings zoom towards the viewer while the text lifts away
+  // The photo field zooms towards the viewer while the text lifts away.
   const heroRef = useRef<HTMLElement>(null);
   const visible = useInView(heroRef);
+
+  // Navigation takes priority over the opening sequence, including deep links.
+  useEffect(() => {
+    if (!bootDone || reduceMotion) return;
+    const hero = heroRef.current!;
+    const controller = new AbortController();
+    const finish = () => {
+      hero.dataset.entered = "true";
+      controller.abort();
+    };
+    if (scrollY > 0) finish();
+    for (const event of ["scroll", "pointerdown", "keydown", "focusin"]) {
+      window.addEventListener(event, finish, { passive: true, signal: controller.signal });
+    }
+    return () => controller.abort();
+  }, [bootDone, reduceMotion]);
+
   const orbitX = useSpring(0, { stiffness: 82, damping: 19 });
   const orbitY = useSpring(0, { stiffness: 82, damping: 19 });
   const centerOrbit = () => {
@@ -46,7 +63,7 @@ export function Hero() {
     <section ref={heroRef} id="home" className="hero-vignette relative pt-[49px] min-h-[100svh] flex flex-col overflow-hidden">
       {/* Rings, colour arcs and orbiting photo cards, centred on the content block */}
       <div
-        className="relative flex-1 flex items-center justify-center"
+        className="relative flex-1 flex items-center justify-center overflow-clip"
         onPointerMove={event => {
           if (reduceMotion || event.pointerType !== "mouse") return;
           const rect = event.currentTarget.getBoundingClientRect();
@@ -56,7 +73,7 @@ export function Hero() {
         onPointerLeave={centerOrbit}
       >
         <motion.div
-          className="absolute inset-0"
+          className="absolute inset-0 hero-photos"
           style={reduceMotion ? undefined : { scale: orbitScale, opacity: orbitOpacity }}
         >
           <HeroOrbit x={orbitX} y={orbitY} paused={!visible} ready={bootDone} />
@@ -67,9 +84,10 @@ export function Hero() {
 
         <motion.div className="relative z-10" style={reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }}>
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 0 }}
           animate={bootDone ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          data-intro={bootDone}
           className="relative z-10 text-center px-5 py-20 md:py-28 [@media(max-height:560px)]:py-10 max-w-5xl min-[1800px]:max-w-7xl"
         >
           <p className="legible mono-label text-[var(--muted)] mb-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
@@ -84,9 +102,10 @@ export function Hero() {
           </p>
 
           <h1 className="hero-wordmark display-wide whitespace-nowrap text-[var(--ink-strong)]" aria-label={HERO_NAME} data-ready={bootDone}>
-            {Array.from(HERO_NAME, (letter, i) => (
-              <span aria-hidden="true" key={i}><span style={{ animationDelay: i ? (HERO_NAME.length - i) * 40 + "ms" : "0ms" }}>{letter}</span></span>
-            ))}
+            <span aria-hidden="true" data-glyph="">{HERO_NAME[0]}</span>
+            <span aria-hidden="true" className="name-mask">
+              <span>{Array.from(HERO_NAME.slice(1), (letter, i) => <span data-glyph="" key={i}>{letter}</span>)}</span>
+            </span>
           </h1>
 
           <p className="legible mt-8 font-[family-name:var(--font-display)] font-[620] text-[clamp(1.6rem,3.2vw,2.25rem)] leading-[1.05] tracking-[-0.03em] text-[var(--ink-strong)]">

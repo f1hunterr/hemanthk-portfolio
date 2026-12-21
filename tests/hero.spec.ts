@@ -33,3 +33,25 @@ test.describe("hero stats", () => {
     await expect.poll(() => first.textContent(), { timeout: 5000 }).not.toMatch(/^0\D*$/);
   });
 });
+
+test("photos travel upright, pause offscreen and settle with reduced motion", async ({ page }) => {
+  await openHome(page);
+  const field = page.locator(".hero-orbit");
+  const slot = field.locator(".orbit-slot").last();
+  await expect(field).toHaveAttribute("data-paused", "false");
+  const transform = () => slot.evaluate(el => el.style.transform);
+  await expect.poll(transform).toContain("translate3d");
+  const initial = await transform();
+  await expect.poll(transform).not.toBe(initial);
+  expect(await slot.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).b)).toBe(0);
+  await page.evaluate(() => window.scrollTo(0, innerHeight * 2));
+  await expect(field).toHaveAttribute("data-paused", "true");
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(field).toHaveAttribute("data-paused", "false");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const still = await transform();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await transform()).toBe(still);
+  await expect(page.locator(".name-mask > span")).toHaveCSS("transform", "none");
+});

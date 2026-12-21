@@ -319,6 +319,7 @@
   .hairgrid + .cell-strip { border-top: 1px solid var(--line); }
 
   /* ---------- Hero rings + orbiting tool labels ---------- */
+  .hero-photos { mask-image: linear-gradient(to bottom, #000 85%, transparent); }
   .hero-orbit {
     --orbit-0: clamp(120px, 14vw, 200px);
     --orbit-1: clamp(190px, 21vw, 310px);
@@ -350,20 +351,12 @@
     top: 0;
     width: 0;
     height: 0;
-    animation: orbit-spin var(--spin) linear infinite;
-    will-change: transform;
   }
-  .orbit-spin-1 { --spin: 90s; }
-  .orbit-spin-2 { --spin: 120s; }
-  .orbit-spin-3 { --spin: 150s; }
-  .orbit-rev,
-  .orbit-rev .orbit-card { animation-direction: reverse; }
   .orbit-slot { position: absolute; left: 0; top: 0; }
   .orbit-card {
     width: var(--card-w);
     aspect-ratio: 16 / 10;
-    animation: orbit-counter var(--spin) linear infinite;
-    will-change: transform;
+    transform: translate(-50%, -50%);
   }
   .orbit-card img {
     display: block;
@@ -397,12 +390,6 @@
   .orbit-card-1 { --card-w: clamp(84px, 8vw, 128px); opacity: 0.9; }
   .orbit-card-2 { --card-w: clamp(100px, 10.5vw, 168px); }
   .orbit-card-3 { --card-w: clamp(124px, 14vw, 230px); }
-  @keyframes orbit-spin { to { transform: rotate(360deg); } }
-  @keyframes orbit-counter {
-    from { transform: translate(-50%, -50%) rotate(0deg); }
-    to { transform: translate(-50%, -50%) rotate(-360deg); }
-  }
-
   /* Coloured arcs riding on rings 1 and 2: a conic gradient masked down to a thin circle */
   .hero-arc {
     position: absolute;
@@ -572,7 +559,11 @@
   @media (min-width: 1700px) and (min-height: 520px) {
     .section-index { width: 232px; }
   }
-  .hero-wordmark > span { display: inline-block; white-space: pre; }
+  .hero-wordmark { display: flex; width: max-content; margin-inline: auto; }
+  .hero-wordmark span { white-space: pre; }
+  .name-mask { overflow: clip; }
+  .name-mask > span { display: flex; }
+  .name-mask > span > span { flex: none; }
   .hero-wordmark[data-away] { opacity: 0; }
 
   /* Soft darkening at the hero's edges; sits over the photos but under the text (z-10) */
@@ -783,17 +774,17 @@
     .orbit-spin-1, .hero-arc-1 { display: none; }
   }
   /* Short screens (a phone held sideways, small laptop windows): size the name by height,
-     tighten the spacing and keep only the outer ring */
+     tighten the spacing and simplify the background */
   @media (max-height: 560px) {
     .hero-wordmark { font-size: clamp(2rem, 12vh, 5rem); }
-    .orbit-spin-1, .orbit-spin-2, .hero-arc-1, .hero-arc-2 { display: none; }
+    .orbit-spin-1, .hero-arc-1, .hero-arc-2 { display: none; }
   }
 
   /* Phones: smaller cards, the innermost ring would sit right under the text */
   @media (max-width: 767px) {
     .orbit-spin-1, .orbit-spin-2 { display: none; }
     .orbit-card-3 { --card-w: 112px; }
-    .hero-veil { background: radial-gradient(ellipse 70% 42% at 50% 50%, var(--bg) 40%, color-mix(in oklab, var(--bg) 80%, transparent) 65%, transparent 100%); }
+    .hero-veil { background: radial-gradient(ellipse 72% 56% at 50% 50%, var(--bg) 40%, color-mix(in oklab, var(--bg) 80%, transparent) 65%, transparent 100%); }
   }
 }
 
@@ -801,10 +792,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .btn:active { scale: .97; transition-duration: 80ms; }
   #mobile-menu { transform-origin: top; animation: ease-in-menu .26s cubic-bezier(.22, 1, .36, 1); }
-  .hero-orbit[data-paused="true"] :is(.orbit-spin, .orbit-card, .hero-arc) {
+  .hero-orbit[data-paused="true"] .hero-arc {
     animation-play-state: paused;
   }
-  .hero-orbit[data-ready="true"] { animation: orbit-arrival 1.45s .24s cubic-bezier(.22, 1, .36, 1) both; }
+  #home:not([data-entered]) .hero-orbit[data-ready="true"] { animation: hero-fade .6s 1s backwards; }
   .hero-orbit[data-ready="false"] { opacity: 0; }
   .study-intro { view-transition-name: study-panel; }
   ::view-transition-group(study-panel) {
@@ -837,18 +828,25 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-wordmark[data-ready="true"] > span > span {
-    display: inline-block;
-    animation: letter-arrival .58s cubic-bezier(.22,1,.36,1) backwards;
+  #home:not([data-entered]) .hero-wordmark[data-ready="true"] {
+    animation: center-initial .85s .35s cubic-bezier(.22,1,.36,1) backwards;
+  }
+  #home:not([data-entered]) .hero-wordmark[data-ready="true"] .name-mask > span {
+    animation: unfold-name .85s .35s cubic-bezier(.22,1,.36,1) backwards;
+  }
+  #home:not([data-entered]) [data-intro="true"] > :not(h1) {
+    animation: introduce-copy .9s 1.05s cubic-bezier(.22,1,.36,1) backwards;
+  }
+  /* A pointer press may finish the intro. Never shift a target mid-click. */
+  #home:not([data-entered]) [data-intro="true"] > :has(a, button) {
+    animation-name: hero-fade;
   }
 }
-@keyframes letter-arrival {
-  from { opacity: 0; transform: translateY(.22em) scale(.92); filter: blur(5px); }
-}
-@keyframes orbit-arrival {
-  from { opacity: 0; transform: rotate(-18deg) scale(.28); }
-  to { opacity: 1; transform: none; }
-}
+@keyframes hero-fade { from { opacity: 0; } }
+/* Half the first capital’s advance keeps the H centered before the reveal. */
+@keyframes center-initial { from { transform: translateX(calc(50% - .4em)); } }
+@keyframes unfold-name { from { transform: translateX(calc(-100% - .08em)); } }
+@keyframes introduce-copy { from { opacity: 0; filter: blur(8px); transform: translateY(28px); } }
 @keyframes ease-in-menu {
   from { opacity: 0; transform: translateY(-8px) scaleY(.98); }
 }
