@@ -9,8 +9,8 @@
   --glass: color-mix(in srgb, var(--bg-raised) 94%, transparent);
 }
 body:has(#mobile-menu, [aria-modal="true"]) .guide,
-body:has(.guide:not([data-mode="closed"])) :is(.section-index, [aria-label="Scroll to top"]) { display: none; }
-body:has(.guide) .section-index { bottom: 90px; }
+body:has(.guide:is([data-mode="tour"], [data-mode="chat"], [data-mode="menu"])) :is(.section-index, [aria-label="Scroll to top"]) { display: none; }
+body:has(.guide[data-mode="welcome"]) .section-index { bottom: 224px; }
 .guide button, .guide-link {
   display: inline-flex;
   align-items: center;

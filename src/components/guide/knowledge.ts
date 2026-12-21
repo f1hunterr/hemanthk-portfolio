@@ -1,4 +1,4 @@
-import { projects } from "@/data/projects";
+import { projects, projectId } from "@/data/projects";
 import { skillCategories } from "@/data/skills";
 
 export type Answer = { title: string; text: string; target: string };
@@ -10,7 +10,6 @@ export const recruiter = {
   target: "experience",
 };
 
-const archive = projects.filter(p => !p.study);
 const facts: Fact[] = [
   { ...recruiter, terms: "why hire background introduction who is hemanth strengths fit profile overview qualifications career recruiter" },
   { title: "Systems managed", terms: "systems machines endpoints desktops workstations fleet scale computers",
@@ -33,7 +32,7 @@ const facts: Fact[] = [
     text: "Hemanth lists English, Tamil, Kannada, Hindi and Telugu.", target: "about" },
   ...projects.map(p => ({
     title: p.title, terms: p.title + " " + p.tags.join(" "),
-    text: p.study?.summary ?? p.result, target: p.study?.slug ?? `archive-${archive.indexOf(p)}`,
+    text: p.study?.summary ?? p.result, target: projectId(p),
   })),
   ...skillCategories.map(c => ({
     title: c.title, terms: c.title + " " + c.skills.join(" "),

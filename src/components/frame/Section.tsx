@@ -58,8 +58,10 @@ export function Reveal({
   const reduced = useReducedMotion();
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0, y: 18 }}
+      initial={reduced ? false : { opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
+      data-reveal=""
+      onViewportEnter={entry => entry?.target.classList.add("is-sharp")}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: reduced ? 0 : 0.62, delay: reduced ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}

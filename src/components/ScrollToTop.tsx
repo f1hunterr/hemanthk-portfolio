@@ -21,7 +21,7 @@ export function ScrollToTop() {
           exit={{ opacity: 0, y: 16 }}
           transition={{ duration: 0.2 }}
           onClick={() => scrollToPosition(0)}
-          className="fixed bottom-6 left-4 z-50 w-11 h-11 min-[1400px]:hidden flex items-center justify-center bg-[var(--invert-bg)] text-[var(--invert-fg)] hover:opacity-85 transition-opacity"
+          className="fixed bottom-6 left-4 z-50 w-11 h-11 [@media(min-width:1280px)_and_(min-height:520px)]:hidden flex items-center justify-center bg-[var(--invert-bg)] text-[var(--invert-fg)] hover:opacity-85 transition-opacity"
           aria-label="Scroll to top"
         >
           <ArrowUp size={20} />

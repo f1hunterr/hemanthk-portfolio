@@ -1,54 +1,57 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { SECTIONS, useActiveSection, scrollToSection } from "@/hooks/use-active-section";
 
-const ITEMS = SECTIONS.filter((s) => s.id !== "home");
-const HIDE_AFTER_MS = 1500;
-
-/**
- * Bottom-right index of sections: the current one large and solid, the rest small and faint.
- * It shows while the page is scrolling and fades out once scrolling stops (hovering it keeps it
- * open), so it never sits over text someone is reading. Wide screens only.
- */
+// Each label has a reserved slot in both stacks. The space between stacks
+// maps to the viewport, so a section top carries its label up or down the rail.
 export function SectionIndex() {
   const active = useActiveSection();
-  const [visible, setVisible] = useState(false);
-  const [hovered, setHovered] = useState(false);
+  const rail = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const onScroll = () => {
-      setVisible(true);
-      clearTimeout(timer);
-      timer = setTimeout(() => setVisible(false), HIDE_AFTER_MS);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
+  useLayoutEffect(() => {
+    const nav = rail.current!;
+    const buttons = Array.from(nav.querySelectorAll("button"));
+    const sections = SECTIONS.map(({ id }) => document.getElementById(id)!);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    function update() {
+      frame = 0;
+      if (!nav.clientHeight) return;
+      const row = Math.min(38, nav.clientHeight / sections.length);
+      const travel = nav.clientHeight - row * sections.length;
+      const tops = sections.map(section => section.getBoundingClientRect().top);
+      const range = Math.max(1, innerHeight - 120);
+      buttons.forEach((button, i) => {
+        const progress = Math.min(1, Math.max(0, (tops[i] - 120) / range));
+        const y = i * row + (reduced.matches ? 0 : travel * progress);
+        button.style.transform = `translateY(${Math.round(y)}px)`;
+        button.style.height = row + "px";
+      });
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    const observer = new ResizeObserver(schedule);
+    observer.observe(nav);
+    sections.forEach(el => observer.observe(el));
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    reduced.addEventListener("change", schedule);
+    update();
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reduced.removeEventListener("change", schedule);
     };
   }, []);
 
-  // Nothing to point at while the hero fills the screen
-  if (active === "home") return null;
-
   return (
-    <nav
-      className={`section-index ${visible || hovered ? "is-visible" : ""}`}
-      aria-label="Section index"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-    >
-      {ITEMS.map((s) => (
-        <button
-          key={s.id}
-          type="button"
-          onClick={() => scrollToSection(s.id)}
-          className={`section-index-item display-wide ${active === s.id ? "is-active" : ""}`}
-          aria-current={active === s.id ? "true" : undefined}
-        >
-          {s.label}
+    <nav ref={rail} className="section-index" aria-label="Section index">
+      {SECTIONS.map(({ id, label }) => (
+        <button key={id} className="section-index-item display-wide"
+          onClick={() => scrollToSection(id)} aria-current={active === id ? "location" : undefined}>
+          <span>{label}</span>
         </button>
       ))}
     </nav>

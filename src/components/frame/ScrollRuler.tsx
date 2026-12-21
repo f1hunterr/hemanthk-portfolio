@@ -24,12 +24,15 @@ export function ScrollRuler() {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const observer = new ResizeObserver(onScroll);
+    observer.observe(document.body);
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      observer.disconnect();
       cancelAnimationFrame(frame);
     };
   }, []);

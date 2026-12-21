@@ -18,6 +18,8 @@ test("pointer depth settles on exit and the button releases", async ({ page }) =
 test("opening a study keeps the document and moves focus, Back restores the homepage", async ({ page }) => {
   await openHome(page);
   test.skip(!await page.evaluate(() => "startViewTransition" in document), "Browser uses regular links");
+  const errors: string[] = [];
+  page.on("pageerror", e => errors.push(e.message));
   const title = await page.title();
   await page.evaluate(() => document.documentElement.dataset.testVisit = "first");
   const link = page.getByRole("link", { name: /Read case study for Unreal/ });
@@ -35,6 +37,7 @@ test("opening a study keeps the document and moves focus, Back restores the home
   await expect(link).toBeInViewport();
   const start = await page.evaluate(() => Number(document.documentElement.dataset.clickY));
   expect(await page.evaluate(() => scrollY)).toBe(start);
+  expect(errors).toEqual([]);
 });
 
 test("reduced motion leaves the orbit and button still", async ({ page }) => {

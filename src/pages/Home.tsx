@@ -28,6 +28,15 @@ export default function Home() {
 
   return (
     <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
+      <div className="ambient-dust" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => (
+          <i key={i} style={{
+            left: ((i * 37 + 7) % 101) + "%",
+            animationDelay: -(i * 7.9) + "s",
+            animationDuration: 26 + i % 6 * 4 + "s",
+          }} />
+        ))}
+      </div>
       <Navbar />
       <ScrollRuler />
       <SectionIndex />

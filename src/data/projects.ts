@@ -3,6 +3,7 @@ import type { TerminalLine } from "@/components/magic/Terminal";
 import type { TreeNode } from "@/components/magic/FileTree";
 
 export type Project = {
+  mark: { name: string; id: string; color: string; status: string; path: string };
   category: string;
   title: string;
   description: string;
@@ -38,6 +39,8 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    mark: { name: "Render Farm", id: "farm", color: "#2976ed", status: "Built",
+      path: "M5 5h22v14H5zM10 19v5h12v-5M16 19v5M12 9l8 3-8 3zM5 22v5h4M27 22v5h-4" },
     category: "Rendering",
     title: "Unreal Engine Distributed Render Farm",
     featured: true,
@@ -76,6 +79,8 @@ export const projects: Project[] = [
     spec: "UE 5.6 · Docker"
   },
   {
+    mark: { name: "Suol", id: "suol", color: "#8555e9", status: "In development",
+      path: "M4 4h10v10H4zM18 4h10v6H18zM4 18h10v10H4zM18 14h10v14H18zM21 21h1l1-3 2 6 1-3h2" },
     category: "Platform",
     title: "Suol — Unified IT Operations Dashboard",
     featured: true,
@@ -110,6 +115,8 @@ export const projects: Project[] = [
     spec: "In development · 3 working integrations"
   },
   {
+    mark: { name: "BlendFlow", id: "blend", color: "#f47d29", status: "Built",
+      path: "M16 3 28 10v13l-12 7-12-7V10zM4 10l12 7 12-7M16 17v13M10 7l12 7v6M4 16l6 3.5" },
     category: "Render automation",
     title: "BlendFlow — Blender Batch Rendering",
     diagram: true,
@@ -137,6 +144,8 @@ export const projects: Project[] = [
     spec: "Master + render clients · Google Sheets import"
   },
   {
+    mark: { name: "IT Workflows", id: "flows", color: "#df5070", status: "Automated",
+      path: "M3 5h8v7H3zM21 20h8v7h-8zM11 8h10a4 4 0 0 1 0 8H10a4 4 0 0 0 0 8h10m-4-4 4 4-4 4" },
     category: "Automation",
     title: "IT Automation System (n8n + GLPI + Slack)",
     description: "Automated IT ticket alerts to Slack, daily IT reports, and system notifications using n8n workflows and GLPI integration. Eliminated nearly all manual IT work and improved team response times.",
@@ -151,6 +160,8 @@ export const projects: Project[] = [
     result: "Fully automated notifications and daily reports with zero manual effort."
   },
   {
+    mark: { name: "TrueNAS", id: "nas", color: "#098da8", status: "Built",
+      path: "M4 4h24v7H4zM4 13h24v7H4zM4 22h24v6H4zM8 7.5h1M8 16.5h1M8 25h1M20 7.5h4M20 16.5h4M20 25h4" },
     category: "Storage",
     title: "TrueNAS Central Storage System",
     description: "Centralized NAS file server with granular user permissions, automated backup system, and shared team storage. Ensures data integrity, team collaboration, and reliable backup/recovery.",
@@ -165,6 +176,8 @@ export const projects: Project[] = [
     result: "Centralized storage with automated backup and access control in place."
   },
   {
+    mark: { name: "Gab", id: "agent", color: "#0ca778", status: "11 scheduled jobs",
+      path: "M16 3l11 6v13l-11 7-11-7V9zM5 9l11 7 11-7M16 16v13M16 3v6l-5 3v6l5 3 5-3v-6l-5-3M5 22l6-4M27 22l-6-4" },
     category: "AI operations",
     title: "Gab — Self-Hosted AI Operations Agent",
     study: {
@@ -199,6 +212,8 @@ export const projects: Project[] = [
     spec: "11 scheduled jobs · 10,000+ runs · self-hosted"
   },
   {
+    mark: { name: "Studio Copy", id: "copy", color: "#e5a318", status: "v1.2",
+      path: "M3 21V5h9l3 4h11v5M3 11h10l3 4h13l-4 12H5L3 11M12 21h8m-3-3 3 3-3 3" },
     category: "Tooling",
     title: "Studio Copy",
     files: {
@@ -225,6 +240,8 @@ export const projects: Project[] = [
     repo: "https://github.com/f1hunterr/studio-copy"
   },
   {
+    mark: { name: "VSE Media", id: "vse", color: "#d94b92", status: "v1.7",
+      path: "M4 5h24v22H4zM9 5v22M23 5v22M4 11h5M4 16h5M4 21h5M23 11h5M23 16h5M23 21h5M13 12l6 4-6 4z" },
     category: "Pipeline tool",
     title: "VSE Media Collector (Blender Add-on)",
     description: "A Blender add-on that makes Video Sequencer projects portable: it copies every image sequence, movie and sound an edit uses into one folder, verifies each copy with SHA-256, and can restore the original links.",
@@ -239,6 +256,8 @@ export const projects: Project[] = [
     spec: "v1.7 · Blender 4.5 · CI on Windows + Linux"
   },
   {
+    mark: { name: "Remote VPN", id: "vpn", color: "#0b9b90", status: "100+ users",
+      path: "M6 14h20v14H6zM10 14V9a6 6 0 1 1 12 0v5M16 19a1 1 0 1 0 .01 0M16 20v4" },
     category: "Remote access",
     title: "Remote Access VPN System",
     description: "Secure remote access infrastructure for 100+ freelancers using Tailscale and WireGuard. Enables secure file access, application access, and remote work support from any location.",
@@ -253,6 +272,8 @@ export const projects: Project[] = [
     result: "100+ remote users securely connected with zero downtime access."
   },
   {
+    mark: { name: "Licensing", id: "license", color: "#486ad7", status: "Built",
+      path: "M4 6h24v20H4zM4 11h24M9 17h5M9 21h4M18 19l3 3 5-6" },
     category: "Asset management",
     title: "IT Asset & License Management System",
     description: "Centralized tracking system for software licenses (Autodesk, Adobe, V-Ray), hardware assets, and user assignments. Built on GLPI with custom automation for expiry alerts and renewals.",
@@ -267,6 +288,8 @@ export const projects: Project[] = [
     result: "Complete asset visibility with automated renewal alerts and audit trails."
   },
   {
+    mark: { name: "Artist Audit", id: "audit", color: "#cf6b3b", status: "Demo available",
+      path: "M11 6H5v23h22V6h-6M11 3h10v6H11zM9 16l2 2 4-5M18 16h5M9 23h14" },
     category: "IT planning",
     title: "Artist Workstation Audit",
     description: "A web form that collects each artist's workstation usage, software, project types and hardware needs for IT infrastructure planning, with an admin dashboard to search, filter and export the results.",
@@ -282,6 +305,8 @@ export const projects: Project[] = [
     repo: "https://github.com/f1hunterr/artist-workstation-audit"
   },
   {
+    mark: { name: "LAN Chat", id: "lan", color: "#3194dc", status: "Built",
+      path: "M3 4h19v15H11l-6 5v-5H3zM10 22v2h11l6 5v-5h2V10h-4M8 10h9M8 14h6" },
     category: "Internal tool",
     title: "Office LAN Messaging Tool",
     description: "Python-based internal LAN messaging system enabling broadcast messages to multiple computers across the office network. Supports targeted and group messaging without external services.",
@@ -296,6 +321,8 @@ export const projects: Project[] = [
     result: "Instant LAN messaging across all office systems with no external dependency."
   },
   {
+    mark: { name: "Prompt Ledger", id: "ledger", color: "#a657d2", status: "Public code",
+      path: "M7 4h19v24H7zM11 4v24M4 9h5M4 16h5M4 23h5M15 11l4 4-4 4M19 21h4" },
     category: "Internal tool",
     title: "Prompt Ledger",
     description: "A self-hosted prompt manager that keeps day-to-day prompts sorted by client, ready to copy, download or share — as a shared web app for the team and as Chrome side-panel extensions.",
@@ -311,6 +338,8 @@ export const projects: Project[] = [
     repo: "https://github.com/f1hunterr/prompt-ledger"
   },
   {
+    mark: { name: "Help Center", id: "help", color: "#468266", status: "Public code",
+      path: "M16 8q-5-5-13-3v20q8-2 13 3 5-5 13-3V5q-8-2-13 3v20M7 11l5 1M7 16l5 1M20 12l5-1M20 17l5-1" },
     category: "Knowledge base",
     title: "IT Help Center",
     description: "Built an internal IT Help Center web portal with step-by-step guides for the most common staff IT tasks. Covers software setup, VPN access, printer configuration, account management, and general troubleshooting.",
@@ -327,6 +356,8 @@ export const projects: Project[] = [
     spec: "4 step-by-step guides · search · dark mode · Docker"
   },
   {
+    mark: { name: "Monitoring", id: "monitor", color: "#268eac", status: "Built",
+      path: "M3 5h26v18H3zM16 23v5M10 28h12M6 15h5l3-6 4 10 3-6 2 2h3" },
     category: "Monitoring",
     title: "Server Monitoring System",
     description: "Full server and infrastructure monitoring built on Zabbix. Covers CPU, memory, disk, network, and service uptime with automated alerting for critical thresholds.",
@@ -341,6 +372,8 @@ export const projects: Project[] = [
     result: "Proactive alerts and dashboards enabling issues to be resolved before impact."
   },
   {
+    mark: { name: "Temperature", id: "temp", color: "#d84e32", status: "Built",
+      path: "M10 18V7a4 4 0 0 1 8 0v11a6 6 0 1 1-8 0M14 12v12M22 7h5M22 12h3M22 17h5" },
     category: "Environment",
     title: "Temperature Monitoring System",
     description: "Real-time server room temperature and environmental monitoring system with threshold-based alerts. Integrates with the notification pipeline to alert IT staff when temperatures exceed safe limits.",
@@ -355,6 +388,8 @@ export const projects: Project[] = [
     result: "Automated temperature tracking with instant alerts preventing equipment failure."
   },
   {
+    mark: { name: "Publishing", id: "web", color: "#5272b3", status: "Published",
+      path: "M3 5h26v22H3zM3 11h26M7 8h1M11 8h1M7 15h8v8H7zM19 16h6M19 21h5" },
     category: "Web",
     title: "Company Website & Case Study Management",
     description: "Maintained and updated the HOBB company website, publishing client case studies and keeping project portfolios current. Coordinated with the team to ensure timely, accurate content goes live.",
@@ -368,6 +403,8 @@ export const projects: Project[] = [
     result: "Website consistently updated with published case studies, strengthening the company's online presence."
   },
   {
+    mark: { name: "Net Defense", id: "game", color: "#e53750", status: "Playable",
+      path: "M16 3l11 4v8q0 9-11 14Q5 24 5 15V7zM16 9l7 7-7 7-7-7zM16 14v4M14 16h4" },
     category: "Game",
     title: "Network Defense Game",
     description: "An IT-themed browser game built with React and HTML5 Canvas. Defend your core server from incoming cyber threats — viruses, DDoS attacks, ransomware, and zero-days — across waves of increasing difficulty.",
@@ -382,3 +419,7 @@ export const projects: Project[] = [
     game: true
   }
 ];
+
+export const selected = projects.filter(p => p.study);
+export const archive = projects.filter(p => !p.study);
+export const projectId = (p: Project) => p.study?.slug ?? "archive-" + p.mark.id;

@@ -12,7 +12,8 @@ import { BlendFlowDiagram } from "@/components/magic/BlendFlowDiagram";
 import { SpotlightGlow, spotlightHandlers } from "@/components/magic/Spotlight";
 import { FileTree } from "@/components/magic/FileTree";
 import { scrollToSection } from "@/hooks/use-active-section";
-import { projects } from "@/data/projects";
+import { projects, archive, selected, projectId, type Project } from "@/data/projects";
+import { ProjectArt, ProjectDirectory, TechTags, accent } from "./ProjectArt";
 
 // Loaded on demand: most visitors never open the game, so keep it out of the main bundle
 const NetworkDefenseGame = lazy(() =>
@@ -41,17 +42,29 @@ export function Projects() {
   const [gameOpen, setGameOpen] = useState(false);
   const closeGame = useCallback(() => setGameOpen(false), []);
 
+  function jump(project: Project) {
+    if (!project.study) setExpanded(true);
+    requestAnimationFrame(() => {
+      const id = projectId(project);
+      document.getElementById(id)?.focus({ preventScroll: true });
+      scrollToSection(id);
+    });
+  }
+
   return (
     <Section id="projects" index="03" label="Projects" meta="Selected work">
       <SectionIntro
         title={<>Systems for <em>3D production.</em></>}
       />
 
+      <ProjectDirectory jump={jump} />
       <div className="hairgrid md:grid-cols-2">
-        {projects.filter(p => p.study).map((p, idx) => (
+        {selected.map((p, idx) => (
           <article
             key={p.title}
-            className="relative flex flex-col hover:bg-[var(--bg-raised)]"
+            className="project-card relative flex flex-col"
+            style={accent(p)}
+            tabIndex={-1}
             id={p.study?.slug}
             data-testid={`card-project-${idx}`}
             {...spotlightHandlers}
@@ -62,13 +75,15 @@ export function Projects() {
               <span>{p.category}</span>
               <span className="text-[var(--faint)]">{String(idx + 1).padStart(2, "0")}</span>
             </div>
+            <ProjectArt project={p} />
             <Reveal
               delay={(idx % 2) * 0.075}
-              className="flex-1 px-5 md:px-8 py-8 flex flex-col"
+              className="flex-1 px-5 md:px-8 pt-4 pb-7 flex flex-col"
             >
               <h3 className="text-2xl leading-[1.15] tracking-[-0.02em]">{p.title}</h3>
               {p.spec && <p className="mt-2 mono-label text-[var(--accent-ink)]">{p.spec}</p>}
               <p className="mt-3 text-[var(--muted)] leading-relaxed">{p.study?.summary}</p>
+              <TechTags project={p} />
               <Reveal className="project-demo" delay={0.08}>
                 {p.terminal && <div className="mt-6"><Terminal lines={p.terminal} label="Example render farm session" /></div>}
                 {p.feed && <AnimatedList items={p.feed} label={p.feedLabel ?? "Example feed"} />}
@@ -100,22 +115,26 @@ export function Projects() {
       <div id="project-archive" hidden={!expanded}>
         {expanded && (
           <div className="hairgrid md:grid-cols-2">
-            {projects.filter(p => !p.study).map((p, index) => (
-              <article key={p.title} id={`archive-${index}`} className="relative px-5 md:px-8 py-7" {...spotlightHandlers}>
+            {archive.map((p) => (
+              <article key={p.title} id={projectId(p)} tabIndex={-1} style={accent(p)} className="project-card relative pb-6" {...spotlightHandlers}>
                 <SpotlightGlow />
-                <p className="mono-label text-[var(--muted)]">{p.category}</p>
-                <h3 className="mt-3 text-xl">{p.title}</h3>
-                <p className="mt-2 text-[var(--muted)] leading-relaxed">{p.description}</p>
-                {p.files && <div className="mt-4"><FileTree root={p.files} /></div>}
-                <details className="mt-4">
-                  <summary className="cursor-pointer mono-label py-2">Project details</summary>
-                  <p className="mt-2">{p.problem}</p>
-                  <p className="mt-2">{p.result}</p>
-                  <p className="mono-label mt-4">{p.spec ?? p.tags.join(" / ")}</p>
-                </details>
-                {p.game && <button className="btn btn-solid btn-sm mt-4" onClick={() => setGameOpen(true)}><Play size={12} /> Play game</button>}
-                {p.href && <a className="btn btn-outline btn-sm mt-4" href={p.href} target="_blank" rel="noopener noreferrer">Visit site <ArrowUpRight size={12} /></a>}
-                {p.repo && <a className="btn btn-outline btn-sm mt-4" href={p.repo} target="_blank" rel="noopener noreferrer">View code <ArrowUpRight size={12} /></a>}
+                <div className="cell-strip mono-label">{p.category}</div>
+                <ProjectArt project={p} />
+                <div className="px-5 md:px-8">
+                  <h3 className="mt-3 text-xl">{p.title}</h3>
+                  <p className="mt-2 text-[var(--muted)] leading-relaxed">{p.description}</p>
+                  <TechTags project={p} />
+                  {p.files && <div className="mt-4"><FileTree root={p.files} /></div>}
+                  <details className="mt-4">
+                    <summary className="cursor-pointer mono-label py-2">Project details</summary>
+                    <p className="mt-2">{p.problem}</p>
+                    <p className="mt-2">{p.result}</p>
+                    {p.spec && <p className="mono-label mt-4">{p.spec}</p>}
+                  </details>
+                  {p.game && <button className="btn btn-solid btn-sm mt-4" onClick={() => setGameOpen(true)}><Play size={12} /> Play game</button>}
+                  {p.href && <a className="btn btn-outline btn-sm mt-4" href={p.href} target="_blank" rel="noopener noreferrer">Visit site <ArrowUpRight size={12} /></a>}
+                  {p.repo && <a className="btn btn-outline btn-sm mt-4" href={p.repo} target="_blank" rel="noopener noreferrer">View code <ArrowUpRight size={12} /></a>}
+                </div>
               </article>
             ))}
           </div>
